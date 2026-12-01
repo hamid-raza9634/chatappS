@@ -1,0 +1,30 @@
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
+const app = express();
+
+const server = http.createServer(app);
+const io = new Server(server, {
+    cors: {
+        origin: "*",
+        credentials: true,
+        methods: ["GET", "POST"]
+    }
+});
+
+io.on("connection", (socket) => {
+    console.log("User connected:", socket.id);
+    socket.on("join", (roomId) => {
+        socket.join(roomId);
+    });
+    socket.on("leave", (roomId) => {
+        socket.leave(roomId);
+    });
+    socket.on("send", (send) => {
+        io.to(send.room).emit("receive_message", send);
+    });
+});
+
+server.listen(3001, () => {
+    console.log("Server is running on port 3001");
+});
